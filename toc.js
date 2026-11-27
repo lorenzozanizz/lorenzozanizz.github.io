@@ -90,7 +90,13 @@ filteredHeadings.forEach((heading) => {
 
   const link = document.createElement("a");
   link.href = `#${heading.id}`;
-  link.textContent = `${number} ${heading.textContent.trim()}`;
+  const headingText = heading.textContent.trim();
+  if (headingText.startsWith(`${number} `)) {
+    link.textContent = headingText;
+  } else {
+    link.textContent = `${number} ${headingText}`;
+    heading.prepend(`${number} `);
+  }
 
   const item = document.createElement("li");
   item.appendChild(link);
