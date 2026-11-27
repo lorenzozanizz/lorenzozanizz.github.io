@@ -1,6 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:ital,wght@0,400..700;1,400..700&display=swap");
+
 :root {
   color-scheme: dark;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   color: #f2f2f2;
   background: #111;
 }
@@ -23,7 +26,7 @@ a:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 4px; }
 .article-card[hidden], .pagination[hidden] { display: none; }
 .article-image { position: relative; display: block; min-height: 100px; background: #292929; overflow: hidden; }
 .article-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.article-content time, .article-page time { color: #aaa; font-size: .8rem; }
+.article-content time, .article-page time { color: #aaa; font-family: var(--font-mono); font-size: .8rem; }
 .article-content h3 { margin: 8px 0; font-size: 1.35rem; line-height: 1.25; letter-spacing: -.025em; }
 .article-content h3 a { text-decoration: none; }
 .article-content h3 a:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -42,7 +45,8 @@ a:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 4px; }
 .article-page img { max-width: 100%; height: auto; }
 .article-page :not(pre) > code { padding: .15em .35em; border: 1px solid #383838; border-radius: 4px; background: #202020; font-size: .9em; }
 .article-page pre { overflow-x: auto; margin: 24px 0; padding: 18px 20px; border: 1px solid #383838; border-radius: 6px; background: #1b1b1b; line-height: 1.55; tab-size: 4; }
-.article-page pre code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .9rem; }
+.article-page code, .article-page pre { font-family: var(--font-mono); }
+.article-page pre code { font-size: .9rem; }
 .article-page pre[class*="language-"] { margin: 24px 0; padding: 42px 20px 18px; border: 1px solid #383838; border-radius: 6px; background: #1b1b1b; box-shadow: none; }
 .article-page pre[class*="language-"] code { text-shadow: none; }
 .code-toolbar > .toolbar { top: 8px; right: 8px; opacity: 1; }
