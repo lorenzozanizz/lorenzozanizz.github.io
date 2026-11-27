@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How we built Mars Explorer at the NASA Space Apps Challenge 2026: a data engine, per-traveller profiles, a router and a 3D viewer for walking and driving on Mars.">
+  <title>Our submission for NASA Space Apps 2026: Enjoying a walk on Mars with route finding for astronauts and rovers · Blog</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/toolbar/prism-toolbar.min.css">
+  <link rel="stylesheet" href="../style.css">
+    <script src="../toc.js" defer></script>
+
+  <style>
+    figure { margin: 1.6rem 0; }
+    figure img { display: block; width: 100%; max-width: 640px; height: auto; }
+    figcaption { margin-top: .5rem; font-size: .9rem; opacity: .8; }
+    .image-placeholder { box-sizing: border-box; display: grid; place-items: center; max-width: 640px; min-height: 280px; padding: 2rem; border: 1px dashed currentColor; text-align: center; opacity: .7; }
+    .figure-row { display: flex; gap: 1rem; }
+    .figure-row img { width: 33%; min-width: 0; }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <a class="back-link" onclick="history.back()">&lt; Blog</a>
+    <main class="article-page">
+      <article>
+        <time datetime="2026-11-27">27 November 2026</time>
+        <h1>Our submission for NASA Space Apps 2026: Enjoying a walk on Mars with route finding for astronauts and rovers</h1>
+
+        <aside class="repo-banner" aria-label="GitHub repository">
+          <span>This article covers a project I worked on:</span>
+          <a href="https://github.com/Tommaso-Vigano/mars-walk" target="_blank" rel="noopener noreferrer">
+            <img src="resources/github_logo.svg" alt="" width="18" height="18">
+            <span>mars-walk ↗</span>
+          </a>
+        </aside>
+
+        <p>A walk on Mars is a planning problem long before it is an adventure. An astronaut in a pressurised suit carries a few hours of consumables and must always be able to get back to the lander.
+          A rover has different fears: it can climb a steep slope that would stop a person, but a patch of soft sand can hold it for weeks.
+          Our project for the NASA Space Apps Challenge 2026, Mars Explorer, answers one question for both kinds of traveller. Given a start and a destination on Mars, what is the cheapest safe way to get there?</p>
+
+        <p>The hackathon took place on 14 and 15 November 2026, with local events running all over the world.
+          Mars Explorer is what we brought to it: a 3D globe of the planet, a region viewer, a data engine that makes unrelated NASA datasets agree with each other, models of human and rover mobility, and a router that puts all of it to work.</p>
+
+        <h2>The challenge and the team</h2>
+        <p>Space Apps is a global hackathon built around NASA's open data. Teams pick a challenge and then have to turn public datasets into something a person can use before the event ends.
+          We wanted a tool where you look at the whole planet, choose a stretch of ground, and get a route that depends on who is travelling. The idea is simple to say and it asks for a lot of work underneath, because every layer of data on Mars comes from a different instrument and arrives with its own resolution and format.</p>
+        <p>We were five: Dalil Osée Ouattara, Matteo Piacentini, Michele Ramalli, Tommaso Viganò and me, Lorenzo Zani. The repository lives on Tommaso's account, and the code shows how the work was shared.
+          Each layer has a clear boundary and a small interface. The cost functions, for example, recognise a walker or a rover by the attributes it exposes, so a profile written by one of us works in the code written by another without any glue.
+          That discipline paid off when the pieces met on the last day.</p>
+
+        <h2>What Mars Explorer does</h2>
+        <p>You start on a rotating 3D globe of Mars. Pins mark places worth knowing about: volcanoes, mountains and the sites of earlier landings.
+          Right-click and drag to draw a rectangle, and the tool opens a high-detail view of that region.</p>
+        <figure>
+          <img src="resources/marsexplorer/mars_globe_ui.gif" alt="Rotating 3D globe of Mars in the Mars Explorer interface" width="640">
+          <figcaption>The globe view. Albedo and thermal inertia can be shown as layers on top of the surface.</figcaption>
+        </figure>
+        <figure>
+          <img src="resources/marsexplorer/Curiosity_pin.png" alt="Pin marking the Curiosity rover on the Mars globe" width="640">
+          <figcaption>A pin on the globe marking the position of the Curiosity rover.</figcaption>
+        </figure>
+        <p>In the region view you right-click twice, first for the source and then for the destination, and the lowest-cost path for the chosen profile appears on the map.
+          Switch the profile from human to rover and the route changes, because the two travellers fear different things.</p>
+        <figure>
+          <img src="resources/marsexplorer/pathfinding_mars.png" alt="Computed path between two points on the Martian terrain" width="640">
+          <figcaption>A lowest-cost path between a source and a destination.</figcaption>
+        </figure>
+
+        <h2>Architecture</h2>
+        <p>The project is a Python back end with a browser front end. It is organised in layers, and each one only talks to the next:</p>
+        <ol>
+          <li>a data engine reads every source through an adapter and puts it on a common grid;</li>
+          <li>mobility models, written as plain NumPy functions, turn terrain into slopes, steps, walking speed, energy and rock hazard;</li>
+          <li>a cost layer combines those models and the data layers into one cost for each edge of the grid, for a given profile;</li>
+          <li>a router finds the cheapest path through that cost;</li>
+          <li>a Flask server and a Three.js front end let the user explore the planet and ask for routes.</li>
+        </ol>
+        <p>The next four sections follow the main problems we had to solve, in the order the data meets them.</p>
+
+        <h2>Many sources, one grid</h2>
+        <p>Mars is mapped by many instruments. We worked with elevation models, a global dust map, thermal inertia from the THEMIS instrument <a href="#ref-2">[2]</a>, a terrain classification of Jezero crater <a href="#ref-3">[3]</a>, and diurnal climate profiles from the Mars Climate Database <a href="#ref-4">[4]</a>.
+          We used Mars Trek <a href="#ref-1">[1]</a> to compare global layers and to decide where to work.
+          The files differ in format, in coordinate conventions and in resolution. Most are GeoTIFFs. The dust map is an RGB picture that has to be translated back into numbers, and the climate data is a CSV for a single point.</p>
+        <p>The data engine hides all of that behind two ideas. The first is a small adapter interface. Every adapter knows how to read one kind of file, and it registers itself under a name with a decorator:</p>
+        <pre class="language-python"><code class="language-python">@AdapterRegistry.register_adapter("Jezero-thermal-inertia")
+class ThermalInertiaAdapter(Adapter):
+    """Convert a north-up, single-band thermal inertia raster into a Map."""</code></pre>
+        <p>Datasets are then declared in a JSON file, and a loader looks each adapter up by name. Adding a new source to the project means writing one adapter and adding one entry:</p>
+        <pre class="language-json"><code class="language-json">{
+  "datasets": [
+    {
+      "name": "Jezero thermal inertia",
+      "loader_name": "Jezero-thermal-inertia",
+      "path": "jezero_thermal_inertia.tif"
+    }
+  ]
+}</code></pre>
+        <p>The second idea is the common data structure that every adapter returns. A <code>Map</code> is a grid of values together with its geography and its meaning:</p>
+        <pre class="language-python"><code class="language-python">@dataclass
+class Map:
+    values: NDArray[np.float64]
+    granularity: tuple[float, float]   # degrees per cell (dlon, dlat)
+    top_left: Point2D
+    bottom_right: Point2D
+    metadata: str
+    value_type: Datatype               # ELEVATION, DUST, ALBEDO, THERMAL_INERTIA, ...
+    title: str</code></pre>
+        <p>Once everything is a <code>Map</code>, the <code>WorldModel</code> can answer the question the router really asks: give me all the data for this rectangle, at this resolution.
+          <code>make_slice</code> builds a target grid, samples every source on it with bilinear interpolation, and returns one map per datatype, all with the same shape.
+          The target grid can be finer or coarser than any of its sources, so a high-resolution elevation model and a coarse global layer end up as cells that line up exactly.
+          Where several patches of the same datatype overlap, the engine averages them with equal weight, one patch at a time, so it never needs to hold the whole stack in memory:</p>
+        <pre class="language-python"><code class="language-python">for m in maps:
+    sampled = SamplingUtils.sample_on_grid(m, xs, ys)
+    valid = np.isfinite(sampled)
+    counts[valid] += 1
+    weight = 1.0 / counts[valid]
+    mean[valid] = mean[valid] * (1.0 - weight) + sampled[valid] * weight
+mean[counts == 0] = np.nan</code></pre>
+        <p>Missing data stays missing. A cell that no source covers is NaN, and the interpolation only produces a value when every measurement that contributes to it exists, so the engine never invents terrain.
+          NaN then carries through the whole pipeline as "no-go", which is the safe reading for ground nobody has measured.</p>
+        <p>Some layers are computed instead of read. A model adapter takes the elevation map and produces new maps on exactly the same grid: the largest step height around each cell, the distance from the lander, the walking time back to the lander, the time of a full excursion through the cell, and whether the cell is in line of sight of the lander.
+          The climate adapter spreads a day of Mars Climate Database output over the same grid, as dust optical depth, as solar flux and as wind speed inside the excursion window.
+          For the router these derived layers are just more data.</p>
+
+        <h2>A profile for every traveller</h2>
+        <p>The same slope means different things to different travellers, so routing starts from a profile. We wrote one for a person in a suit and one for a rover, and a third object that groups several of them into an expedition.</p>
+        <p>Profiles separate hard constraints from soft ones. Breaking a hard constraint means the cell or edge is a no-go. Breaking a soft one only raises the cost.
+          The human profile holds the limits of a suited walker: a step up of at most 0.30 m, a step down of at most 0.22 m, a maximum distance from the lander of 2 km, and an excursion of up to eight hours.
+          The rover profile has its own physics. It tolerates a 0.40 m obstacle, avoids dunes, treats ground with a thermal inertia below 100 as too soft to cross, and pays a cost for sharp rocks. Its nominal speed is 4.2 cm/s.</p>
+        <p>An expedition is a list of participants, and it is what makes group planning possible. A route has to work for everyone in the party, so the slope limit of an expedition is the strictest limit among its members.
+          A crew with a slow rover and two walkers gets one route that all of them can follow. The profile can be built straight from JSON:</p>
+        <pre class="language-json"><code class="language-json">{
+  "type": "expedition",
+  "profiles": [
+    { "type": "human" },
+    { "type": "human" },
+    { "type": "rover" }
+  ]
+}</code></pre>
+
+        <h2>Costs from physiology and geology</h2>
+        <p>A cost map is only as good as the models behind it, so we put most of our care there. Every model is a pure function on arrays, in SI units, and the sources are cited in the code.</p>
+        <p>For a human on foot, the energy of walking comes from the Pandolf equation <a href="#ref-5">[5]</a>, scaled by the ratio of Martian to terrestrial gravity, and on downhill grades the shape of Minetti's polynomial <a href="#ref-6">[6]</a> takes over.
+          Walking speed on a given grade follows Tobler's hiking function <a href="#ref-7">[7]</a>, rescaled to the nominal suited speed on flat ground. The extra load of the suit is calibrated so that flat walking at 3.5 km/h costs 498 W, the walkback rate in NASA's Mars suit study <a href="#ref-8">[8]</a>.
+          Terrain type adds a coefficient taken from the NOAH-H classification, so sand costs more than bedrock.
+          Because uphill and downhill are modelled separately, a route and its return trip are different problems with different answers, and the budget code treats them that way.</p>
+        <p>Slope comes from Horn's method <a href="#ref-9">[9]</a>, and steps come from comparing each edge against a smoothed copy of the terrain, with a correction so that a step aligned with the grid is measured at its true height.
+          For rovers, rock hazard uses the rock size-frequency distributions of Golombek and Rapp <a href="#ref-10">[10]</a> to compute the probability that a patch of ground holds a rock taller than the rover can take.</p>
+        <p>The models also know about time and safety. A Dijkstra pass over the grid gives the walking time from every cell back to the lander, and a check on a finished path reports the elapsed time and the energy used, and it finds the point of no return: the last position from which a degraded return still fits inside the excursion.
+          Global gates read the climate profile and say go or no-go for daylight and for dust storms. A viewshed from the lander antenna marks which cells keep a radio line of sight.
+          Together these turn "the shortest path" into "a path an astronaut could actually walk and come back from".</p>
+
+        <h2>Finding the way</h2>
+        <p>With the cost layers in place, the router works on an eight-neighbour grid and searches for the cheapest path with A* <a href="#ref-11">[11]</a>.
+          It uses arrays all the way down, with every directed edge precomputed for each of the eight directions, which lets it handle large regular grids.
+          Edge length comes from the great-circle distance on a Mars-sized sphere, and slope comes from the elevation difference along that edge, so uphill and downhill are priced differently. A diagonal move never cuts between two blocked cells.</p>
+        <p>Slope is handled by a progressive penalty. The cost grows with the steepness of the edge and becomes infinite when the profile's limit is reached:</p>
+        <pre class="language-python"><code class="language-python">def select_slope_cost_function(self, profile: Profile) -&gt; Penalty:
+    """Increase slope cost progressively, then block at the limit."""
+    return ProgressiveCutoff(
+        threshold=self._get_slope_limit(profile),
+        weight=16.0,
+    )</code></pre>
+        <p>This gives routes that bend away from steep ground long before they are forced to, which is how a careful person would walk.
+          The user also chooses how fine the search should be. A "subdivisions" value from 10 to 1000 sets the grid, and the code never goes below the native resolution of the data.</p>
+        <p>The router also records why it chose what it chose. Every cost term and every constraint is kept as its own map, and the server returns them as heatmaps next to the path. The viewer can show them, from the slope penalty to the combined cell cost, so a detour always has a visible explanation.
+          Along the route, the tool samples the altitude and draws a profile against distance travelled.</p>
+        <p>One more feature came from the same data. Perseverance has photographed Jezero for years <a href="#ref-12">[12]</a>. We took those photos, with the position and camera direction of each one, and grouped them into photo stops.
+          When a route passes near one, the tool picks the photo best aligned with the direction of travel and tells the user where to look, a kind of street view for a planet without streets. For an astronaut with no landmarks and no GPS, a photo of the horizon can be a very good map.</p>
+
+        <h2>Mars in 3D</h2>
+        <p>The front end is built on Three.js <a href="#ref-13">[13]</a>. The globe uses a colour map of Mars and an elevation texture that displaces the surface, inside a sky of stars, with pins for the landmarks. The albedo and thermal inertia layers come from global rasters that the server renders to cached textures.</p>
+        <p>The region view goes further. When you ask for the terrain, the server sends a mesh as raw binary data, with a mask of valid cells. The browser builds triangles wherever all the corners exist and paints the active constraint layers onto the surface as a texture.
+          The route is drawn as a ribbon over the relief, the endpoints get pins, and a slider sets the level of detail of the mesh. Relief is exaggerated by a factor of two so that valleys and ridges read well:</p>
+        <pre class="language-javascript"><code class="language-javascript">// Display exaggeration only; source elevations and routing stay intact.
+for (let i = 1; i &lt; positions.length; i += 3) positions[i] *= HEIGHT_SCALE;</code></pre>
+        <p>The exaggeration is a drawing choice and nothing else. The router always works on the true elevations. The viewer is loaded on demand, so the globe opens quickly and the heavier terrain code only arrives when someone asks for it.</p>
+
+        <h2>Running it</h2>
+        <p>The server needs a landmarks file and a datasets configuration, both of which can be set in a <code>.env</code> file or passed on the command line. The repository also ships a continuous integration workflow and a test suite that covers the maps, the adapters, the models, the costs and the photo stops.</p>
+        <pre class="language-bash"><code class="language-bash">python -m src.server.main --landmarks landmarks.json --datasets-config datasets.json
+# then open http://127.0.0.1:5000</code></pre>
+
+        <h2>The same ground for different travellers</h2>
+        <p>The idea we are proudest of is that a route belongs to a traveller. The ground is the same for everyone, and the answer changes with the person or the machine: a walker with a clock and a lander to return to, or a rover with a limit on soft soil.
+          The data engine makes that possible by turning many instruments into one grid, the profiles describe each traveller in the language of the models, the router finds the cheapest honest path, and the 3D viewer lets anyone see the reason for it.
+          All of it runs on NASA's open data, and every constant in the models points back to a published source.</p>
+
+        <section class="references" aria-labelledby="references-title">
+          <h2 id="references-title">References</h2>
+          <ol>
+            <li id="ref-1">
+              <a href="https://trek.nasa.gov/mars/" target="_blank" rel="noopener noreferrer">
+                NASA Jet Propulsion Laboratory. Mars Trek (web portal for Mars mapping data).
+              </a>
+            </li>
+            <li id="ref-2">
+              <a href="https://doi.org/10.5281/zenodo.4931348" target="_blank" rel="noopener noreferrer">
+                Edwards, Christopher S.; Buz, Jennifer (2021). THEMIS-derived Thermal Inertia of Jezero Crater, Mars. Zenodo.
+              </a>
+            </li>
+            <li id="ref-3">
+              <a href="https://doi.org/10.21954/ou.rd.17121482.v2" target="_blank" rel="noopener noreferrer">
+                Wright, Jack; Balme, Matthew R.; Fawdon, Peter; et al. (2022). NOAH-H terrain classifications of Jezero Crater, Mars. The Open University.
+              </a>
+            </li>
+            <li id="ref-4">
+              <a href="https://www-mars.lmd.jussieu.fr/" target="_blank" rel="noopener noreferrer">
+                Mars Climate Database, version 6.2. LMD, ESA and CNES.
+              </a>
+            </li>
+            <li id="ref-5">
+              Pandolf, Kent B.; Givoni, Baruch; Goldman, Ralph F. (1977). “Predicting energy expenditure with loads while standing or walking very slowly.” Journal of Applied Physiology 43(4), 577–581.
+            </li>
+            <li id="ref-6">
+              Minetti, Alberto E.; Moia, Christian; Roi, Giulio S.; Susta, Davide; Ferretti, Guido (2002). “Energy cost of walking and running at extreme uphill and downhill slopes.” Journal of Applied Physiology 93(3), 1039–1046.
+            </li>
+            <li id="ref-7">
+              Tobler, Waldo (1993). Three Presentations on Geographical Analysis and Modeling. NCGIA Technical Report 93-1.
+            </li>
+            <li id="ref-8">
+              <a href="https://ntrs.nasa.gov/api/citations/20260005410/downloads/Mars_Mass_ICES2026_Presentation_Final.pdf" target="_blank" rel="noopener noreferrer">
+                NASA (2026). Mars suit mass presentation. 55th International Conference on Environmental Systems (ICES).
+              </a>
+            </li>
+            <li id="ref-9">
+              Horn, Berthold K. P. (1981). “Hill shading and the reflectance map.” Proceedings of the IEEE 69(1), 14–47.
+            </li>
+            <li id="ref-10">
+              Golombek, Matthew; Rapp, Donald (1997). “Size-frequency distributions of rocks on Mars and Earth analog sites.” Journal of Geophysical Research 102(E2), 4117–4129.
+            </li>
+            <li id="ref-11">
+              <a href="https://doi.org/10.1109/TSSC.1968.300136" target="_blank" rel="noopener noreferrer">
+                Hart, Peter E.; Nilsson, Nils J.; Raphael, Bertram (1968). “A Formal Basis for the Heuristic Determination of Minimum Cost Paths.” IEEE Transactions on Systems Science and Cybernetics.
+              </a>
+            </li>
+            <li id="ref-12">
+              <a href="https://mars.nasa.gov/mars2020/multimedia/raw-images/" target="_blank" rel="noopener noreferrer">
+                NASA. Mars 2020 Perseverance raw images.
+              </a>
+            </li>
+            <li id="ref-13">
+              <a href="https://threejs.org/" target="_blank" rel="noopener noreferrer">
+                Three.js, JavaScript 3D library (software).
+              </a>
+            </li>
+          </ol>
+        </section>
+
+      </article>
+    </main>
+
+    <footer>© Lorenzo Zani</footer>
+  </div>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-bash.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-json.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/toolbar/prism-toolbar.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+</body>
+</html>
