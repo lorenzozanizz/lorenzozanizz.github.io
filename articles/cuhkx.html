@@ -27,39 +27,13 @@
         <h1>CUHK-X Competition | A small model for Multimodal Action Recognition</h1>
 
         
-<aside aria-label="GitHub repository"
-  style="display:flex; align-items:center; gap:16px; max-width:620px;
-         margin:2rem 0; padding:18px 20px; border:1px solid #dedee2;
-         border-radius:18px; background:#3e3e3e;
-         box-shadow:0 5px 16px rgba(30,30,35,.07);">
-
-  <div style="display:grid; place-items:center; width:52px; height:52px;
-              flex:none; border-radius:15px; background:#fff;
-              box-shadow:0 2px 7px rgba(30,30,35,.08);">
-    <img src="resources/github_logo.svg" alt=""
-         width="30" height="30"
-         style="display:block; width:30px; height:30px; object-fit:contain;">
-  </div>
-
-  <div style="min-width:0;">
-    <div style="margin-bottom:4px; color:#ffffff; font-size:.72rem;
-                font-weight:700; letter-spacing:.08em; text-transform:uppercase;">
-      On GitHub
-    </div>
-
-    <p style="margin:0 0 10px; color:#ececec; line-height:1.4;">
-      This article discusses and uses code from a repository.
-    </p>
-
-    <a href="https://github.com/lorenzozanizz/cuhk-x-kaggle"
-       target="_blank" rel="noopener noreferrer"
-       style="display:inline-block; padding:6px 11px; border-radius:8px;
-              background:#303038; color:#fff; font-size:.88rem;
-              font-weight:600; text-decoration:none;">
-      cuhk-x-kaggle ↗
-    </a>
-  </div>
-</aside>
+        <aside class="repo-banner" aria-label="GitHub repository">
+          <span>This article covers one of my projects:</span>
+          <a href="https://github.com/lorenzozanizz/cuhk-x-kaggle" target="_blank" rel="noopener noreferrer">
+            <img src="resources/github_logo.svg" alt="" width="18" height="18">
+            <span>cuhk-x-kaggle ↗</span>
+          </a>
+        </aside>
 
         <p>Picture a flat where an elderly person lives alone. A system that notices a fall, or a slow change in how someone washes their face or gets out of a chair, would be genuinely useful. Nobody wants an RGB camera in that flat, though. The CUHK-X challenge starts from this tension: recognize what a person is doing from depth, thermal, infrared, inertial, radar and skeleton data, with no RGB at all <a href="#ref-1">[1]</a>.</p>
         <p>This post walks through my entry to the Small Model Track of the challenge, organized at UbiComp / ISWC 2026. The full code is on GitHub <a href="#ref-4">[4]</a>. The idea is easy to state: train one small network per sensor, turn each network's output into a handful of tokens, and let a tiny transformer decide how much to trust each sensor for every clip. The details are where it gets interesting, because the test set has missing sensors, the evaluation is cross-subject, and everything has to fit in 100 MB.</p>

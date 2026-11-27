@@ -21,13 +21,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Create the TOC.
-  const toc = document.createElement("aside");
+  const toc = document.createElement("details");
   toc.className = "toc";
-  toc.setAttribute("aria-label", "Table of contents");
 
   toc.innerHTML = `
-    <div class="toc-title">Table of Contents</div>
-    <nav>
+    <summary>On this page</summary>
+    <nav aria-label="Table of contents">
       <ul></ul>
     </nav>
   `;
@@ -113,7 +112,15 @@ filteredHeadings.forEach((heading) => {
     }
   });
 
-  // Put the TOC immediately before the article.
+  if (list.children.length === 0) return;
+
+  const wideLayout = window.matchMedia("(min-width: 940px)");
+  toc.open = wideLayout.matches;
+  wideLayout.addEventListener("change", (event) => {
+    toc.open = event.matches;
+  });
+
+  // Keep the contents directly after the title in reading order.
   const title = article.querySelector("h1");
 
 if (title) {

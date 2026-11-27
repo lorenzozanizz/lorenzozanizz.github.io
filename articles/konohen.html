@@ -28,39 +28,13 @@
         <time datetime="2026-01-17">17 January 2026</time>
         <h1>Self-organizing Kohonen Mappings for clustering and classification</h1>
 
-<aside aria-label="GitHub repository"
-  style="display:flex; align-items:center; gap:16px; max-width:620px;
-         margin:2rem 0; padding:18px 20px; border:1px solid #dedee2;
-         border-radius:18px; background:#3e3e3e;
-         box-shadow:0 5px 16px rgba(30,30,35,.07);">
-
-  <div style="display:grid; place-items:center; width:52px; height:52px;
-              flex:none; border-radius:15px; background:#fff;
-              box-shadow:0 2px 7px rgba(30,30,35,.08);">
-    <img src="resources/github_logo.svg" alt=""
-         width="30" height="30"
-         style="display:block; width:30px; height:30px; object-fit:contain;">
-  </div>
-
-  <div style="min-width:0;">
-    <div style="margin-bottom:4px; color:#ffffff; font-size:.72rem;
-                font-weight:700; letter-spacing:.08em; text-transform:uppercase;">
-      On GitHub
-    </div>
-
-    <p style="margin:0 0 10px; color:#ececec; line-height:1.4;">
-      This article discusses and uses code from a repository.
-    </p>
-
-    <a href="https://github.com/lorenzozanizz/associative-memory"
-       target="_blank" rel="noopener noreferrer"
-       style="display:inline-block; padding:6px 11px; border-radius:8px;
-              background:#303038; color:#fff; font-size:.88rem;
-              font-weight:600; text-decoration:none;">
-      associative-memory ↗
-    </a>
-  </div>
-</aside>
+        <aside class="repo-banner" aria-label="GitHub repository">
+          <span>This article covers one of my projects:</span>
+          <a href="https://github.com/lorenzozanizz/associative-memory" target="_blank" rel="noopener noreferrer">
+            <img src="resources/github_logo.svg" alt="" width="18" height="18">
+            <span>associative-memory ↗</span>
+          </a>
+        </aside>
 
         <p>Touch your thumb, then your index finger. The two sensations are processed by neighbouring patches of your somatosensory cortex, and the whole body is laid out across that strip of tissue in a distorted but continuous map. Vision and hearing have maps of the same kind: nearby points on the retina, and nearby frequencies in the cochlea, excite nearby neurons.</p>
         <p>Teuvo Kohonen asked in 1982 what the simplest rule is that can make such maps form by themselves, without a teacher and without a genetic blueprint for every connection. His answer, the self-organising map (SOM), is the third model in this series. After the energy-based <a href="hopfield-networks.html">Hopfield networks</a> and <a href="boltzmann-machines.html">Boltzmann machines</a>, it is interesting because it uses a different principle: units compete for each input, and the winner's neighbours on a grid learn with it. The outcome is a projection of high-dimensional data onto a two-dimensional sheet that keeps similar inputs close together.</p>

@@ -29,39 +29,13 @@
         <h1>Reservoir Computing, or how to create deep temporal unsupervised embeddings</h1>
 
 
-        <aside aria-label="GitHub repository"
-  style="display:flex; align-items:center; gap:16px; max-width:620px;
-         margin:2rem 0; padding:18px 20px; border:1px solid #dedee2;
-         border-radius:18px; background:#3e3e3e;
-         box-shadow:0 5px 16px rgba(30,30,35,.07);">
-
-  <div style="display:grid; place-items:center; width:52px; height:52px;
-              flex:none; border-radius:15px; background:#fff;
-              box-shadow:0 2px 7px rgba(30,30,35,.08);">
-    <img src="resources/github_logo.svg" alt=""
-         width="30" height="30"
-         style="display:block; width:30px; height:30px; object-fit:contain;">
-  </div>
-
-  <div style="min-width:0;">
-    <div style="margin-bottom:4px; color:#ffffff; font-size:.72rem;
-                font-weight:700; letter-spacing:.08em; text-transform:uppercase;">
-      On GitHub
-    </div>
-
-    <p style="margin:0 0 10px; color:#ececec; line-height:1.4;">
-      This article discusses and uses code from a repository.
-    </p>
-
-    <a href="https://github.com/lorenzozanizz/associative-memory"
-       target="_blank" rel="noopener noreferrer"
-       style="display:inline-block; padding:6px 11px; border-radius:8px;
-              background:#303038; color:#fff; font-size:.88rem;
-              font-weight:600; text-decoration:none;">
-      associative-memory ↗
-    </a>
-  </div>
-</aside>        
+        <aside class="repo-banner" aria-label="GitHub repository">
+          <span>This article covers one of my projects:</span>
+          <a href="https://github.com/lorenzozanizz/associative-memory" target="_blank" rel="noopener noreferrer">
+            <img src="resources/github_logo.svg" alt="" width="18" height="18">
+            <span>associative-memory ↗</span>
+          </a>
+        </aside>
         <p>Drop a stone into a pond and the surface keeps a record of it for a while. The ripples mix with the ripples of the stone before, and a careful observer who looks at the surface at one moment can say something about the recent history of stones. The pond does not learn anything: it has rich dynamics and a memory that fades.</p>
         <p>Reservoir computing takes that picture literally. The three models earlier in this series, <a href="hopfield-networks.html">Hopfield networks</a>, <a href="boltzmann-machines.html">Boltzmann machines</a> and <a href="kohonen-maps.html">Kohonen maps</a>, treat each input as a static vector. Signals such as an electrocardiogram only make sense over time, and the usual tool for them, a recurrent network trained by backpropagation through time, is hard to train: gradients that pass through many time steps tend to vanish or explode. Around 2001 and 2002, Herbert Jaeger (echo state networks) and Wolfgang Maass with colleagues (liquid state machines) arrived independently at the same way around the problem: build a large recurrent network at random, <em>never train it</em>, and train only a readout that looks at its state.</p>
         <p>I find this the most surprising model in the repository. It moves almost all of the computation into a system that nobody optimised. Maass proposed it as a model of cortical microcircuits, and the same idea now runs on physical substrates such as optical and mechanical systems, because any medium with suitable dynamics can be the reservoir.</p>

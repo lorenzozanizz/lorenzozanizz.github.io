@@ -38,10 +38,13 @@ a:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 4px; }
 .pagination button:focus-visible { outline: 2px solid #eee; outline-offset: 3px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-.back-link { display: inline-block; margin-bottom: 56px; text-decoration: none; font-size: .9rem; }
-.article-page { max-width: 680px; }
-.article-page h1 { margin: 12px 0 32px; font-size: clamp(2.2rem, 7vw, 3.5rem); line-height: 1.1; letter-spacing: -.045em; }
+.back-link { display: inline-block; margin-bottom: 32px; text-decoration: none; font-size: .9rem; }
+.article-page { max-width: 1000px; }
+.article-page h1 { max-width: 28ch; margin: 10px 0 22px; font-size: clamp(2rem, 5.5vw, 3rem); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
 .article-page p { line-height: 1.75; }
+.article-page article > p { max-width: 72ch; }
+.article-page article h2 { margin: 2.2em 0 .55em; line-height: 1.2; }
+.article-page article h3 { margin: 1.6em 0 .5em; line-height: 1.25; }
 .article-page img { max-width: 100%; height: auto; }
 .article-page :not(pre) > code { padding: .15em .35em; border: 1px solid #383838; border-radius: 4px; background: #202020; font-size: .9em; }
 .article-page pre { overflow-x: auto; margin: 24px 0; padding: 18px 20px; border: 1px solid #383838; border-radius: 6px; background: #1b1b1b; line-height: 1.55; tab-size: 4; }
@@ -63,7 +66,6 @@ footer { padding-top: 56px; color: #999; font-size: .8rem; }
 }
 
 .site { max-width: 1100px; margin: 0 auto; padding: 64px 24px 32px; }
-.article-page { max-width: 1000px; }
 
 #tag-filters { margin: 1rem 0 1.5rem; }
 #tag-filters a[aria-current="page"] { font-weight: 700; }
@@ -211,73 +213,72 @@ footer { padding-top: 56px; color: #999; font-size: .8rem; }
   flex: 0 0 28px;
 }
 
-
-
-  .toc {
-    margin: 0 0 2rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-    border-radius: 8px;
-    font-size: .9rem;
-  }
-
-  .toc-title {
-    margin-bottom: .6rem;
-    font-weight: 700;
-  }
-
-  .toc nav ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .toc nav ul ul {
-    margin: .25rem 0 0 1rem;
-  }
-
-  .toc li + li {
-    margin-top: .3rem;
-  }
-
-  .toc a {
-    color: inherit;
-    text-decoration: none;
-    opacity: .75;
-  }
-
-  .toc a:hover,
-  .toc a:focus {
-    opacity: 1;
-    text-decoration: underline;
-  }
-
-  /* Prevent a heading from hiding underneath a sticky header. */
-  article h2,
-  article h3 {
-    scroll-margin-top: 1.5rem;
-  }
-
-.toc ul {
-  list-style: none;
-  padding-left: 0;
-}
-
-.toc ul ul {
-  padding-left: 1.5rem;
-}
-
-.toc li {
-  margin: 0.4rem 0;
+article h2,
+article h3 {
+  scroll-margin-top: 1.5rem;
 }
 
 .toc {
-  width: fit-content;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 1rem 1.5rem;
+  margin: 0 0 1.25rem;
+  padding: .7rem .9rem;
+  border: 1px solid #383838;
+  border-radius: 6px;
+  font-size: .875rem;
+  line-height: 1.45;
 }
 
-.toc a {
+.toc summary { cursor: pointer; font-weight: 600; }
+.toc nav { margin-top: .6rem; }
+.toc ul { margin: 0; padding: 0; list-style: none; }
+.toc ul ul { margin-left: .85rem; }
+.toc li { margin: .3rem 0; }
+.toc a { color: #c3c3c3; text-decoration: none; overflow-wrap: anywhere; }
+.toc a:hover, .toc a:focus-visible { color: #fff; text-decoration: underline; }
+
+.repo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .6rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1.25rem;
+  padding: .55rem .75rem;
+  border: 1px solid #484138;
+  border-inline-start: 3px solid #9f885f;
+  border-radius: 6px;
+  background: #25221e;
+  color: #ddd;
+  font-size: .875rem;
+}
+.repo-banner a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .65rem;
+  border: 1px solid #52493d;
+  border-radius: 6px;
+  background: #332e27;
+  color: #f2ede5;
+  font-weight: 600;
+  text-decoration: none;
   overflow-wrap: anywhere;
+}
+.repo-banner a:hover { background: #40382e; color: #fff; }
+.repo-banner img { flex: none; background: #fff; border-radius: 3px; padding: 2px; }
+
+@media (min-width: 940px) {
+  .article-page article:has(> .toc) {
+    position: relative;
+    padding-right: 248px;
+  }
+  .article-page .toc {
+    position: absolute;
+    right: 0;
+    width: 216px;
+    max-height: min(65vh, 32rem);
+    overflow-y: auto;
+    margin: 0;
+    background: #181818;
+  }
 }

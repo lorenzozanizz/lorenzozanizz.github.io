@@ -36,39 +36,13 @@
         <time datetime="2026-06-20">20 June 2026</time>
         <h1>EEG polysomnography: attention models for predicting sleep apnoea</h1>
 
-<aside aria-label="GitHub repository"
-  style="display:flex; align-items:center; gap:16px; max-width:620px;
-         margin:2rem 0; padding:18px 20px; border:1px solid #dedee2;
-         border-radius:18px; background:#3e3e3e;
-         box-shadow:0 5px 16px rgba(30,30,35,.07);">
-
-  <div style="display:grid; place-items:center; width:52px; height:52px;
-              flex:none; border-radius:15px; background:#fff;
-              box-shadow:0 2px 7px rgba(30,30,35,.08);">
-    <img src="resources/github_logo.svg" alt=""
-         width="30" height="30"
-         style="display:block; width:30px; height:30px; object-fit:contain;">
-  </div>
-
-  <div style="min-width:0;">
-    <div style="margin-bottom:4px; color:#ffffff; font-size:.72rem;
-                font-weight:700; letter-spacing:.08em; text-transform:uppercase;">
-      On GitHub
-    </div>
-
-    <p style="margin:0 0 10px; color:#ececec; line-height:1.4;">
-      This article discusses and uses code from a repository.
-    </p>
-
-    <a href="https://github.com/DertMatt24/Apnoea-EEG"
-       target="_blank" rel="noopener noreferrer"
-       style="display:inline-block; padding:6px 11px; border-radius:8px;
-              background:#303038; color:#fff; font-size:.88rem;
-              font-weight:600; text-decoration:none;">
-      apnoea-eeg ↗
-    </a>
-  </div>
-</aside>
+        <aside class="repo-banner" aria-label="GitHub repository">
+          <span>This article covers one of my projects:</span>
+          <a href="https://github.com/DertMatt24/Apnoea-EEG" target="_blank" rel="noopener noreferrer">
+            <img src="resources/github_logo.svg" alt="" width="18" height="18">
+            <span>apnoea-eeg ↗</span>
+          </a>
+        </aside>
 
         <p>An overnight recording is a strange training example. It contains millions of EEG measurements, but the label we want is a single number for the whole night: the apnoea-hypopnoea index, or AHI. We tried to bridge that gap with increasingly flexible models, starting with linear classifiers and ending with attention over time. The useful lesson was less about finding one winning architecture than about discovering what each representation throws away.</p>
 

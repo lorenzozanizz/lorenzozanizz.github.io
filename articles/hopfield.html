@@ -28,39 +28,13 @@
         <time datetime="2026-01-25">25 January 2026</time>
         <h1>Hopfield Networks: an early model for reconstruction and associative memory</h1>
 
-<aside aria-label="GitHub repository"
-  style="display:flex; align-items:center; gap:16px; max-width:620px;
-         margin:2rem 0; padding:18px 20px; border:1px solid #dedee2;
-         border-radius:18px; background:#3e3e3e;
-         box-shadow:0 5px 16px rgba(30,30,35,.07);">
-
-  <div style="display:grid; place-items:center; width:52px; height:52px;
-              flex:none; border-radius:15px; background:#fff;
-              box-shadow:0 2px 7px rgba(30,30,35,.08);">
-    <img src="resources/github_logo.svg" alt=""
-         width="30" height="30"
-         style="display:block; width:30px; height:30px; object-fit:contain;">
-  </div>
-
-  <div style="min-width:0;">
-    <div style="margin-bottom:4px; color:#ffffff; font-size:.72rem;
-                font-weight:700; letter-spacing:.08em; text-transform:uppercase;">
-      On GitHub
-    </div>
-
-    <p style="margin:0 0 10px; color:#ececec; line-height:1.4;">
-      This article discusses and uses code from a repository.
-    </p>
-
-    <a href="https://github.com/lorenzozanizz/associative-memory"
-       target="_blank" rel="noopener noreferrer"
-       style="display:inline-block; padding:6px 11px; border-radius:8px;
-              background:#303038; color:#fff; font-size:.88rem;
-              font-weight:600; text-decoration:none;">
-      associative-memory ↗
-    </a>
-  </div>
-</aside>        
+        <aside class="repo-banner" aria-label="GitHub repository">
+          <span>This article covers one of my projects:</span>
+          <a href="https://github.com/lorenzozanizz/associative-memory" target="_blank" rel="noopener noreferrer">
+            <img src="resources/github_logo.svg" alt="" width="18" height="18">
+            <span>associative-memory ↗</span>
+          </a>
+        </aside>
         <p>Show someone a torn photograph of a friend and they will still recognise the face. The missing half does not stop recall; it only makes it take a moment longer.
           In 1982 John Hopfield turned that observation into a physical system. In his network a memory is not a record that is looked up at an address. It is a state where the dynamics of the network comes to rest, and a damaged input rolls toward it the way a marble rolls to the bottom of a bowl.</p>
         <p>This is the first post in a short series about <a href="https://github.com/lorenzozanizz/associative-memory">associative-memory</a>, a C++ repository where I implemented a few models that came before modern deep learning: Hopfield networks, Boltzmann machines, Kohonen maps and reservoir computers.
