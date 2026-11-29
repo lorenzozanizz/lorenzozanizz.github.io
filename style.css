@@ -45,7 +45,8 @@ a:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 4px; }
 .article-page article > p { max-width: 72ch; }
 .article-page article h2 { margin: 2.2em 0 .55em; line-height: 1.2; }
 .article-page article h3 { margin: 1.6em 0 .5em; line-height: 1.25; }
-.article-page .references {
+.article-page .references,
+.article-recommendations {
   max-width: 72ch;
   margin: 2.75rem 0 0;
   padding-top: 1.15rem;
@@ -57,6 +58,11 @@ a:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 4px; }
 .article-page .references li::marker { color: #aaa; font-family: var(--font-mono); }
 .article-page .references a { text-decoration-color: #747474; text-underline-offset: .15em; }
 .article-page .references a:hover { color: #fff; text-decoration-color: currentColor; }
+.article-recommendations h2 { margin: 0 0 .85rem; font-size: 1.2rem; }
+.article-recommendations ul { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.article-recommendations li { flex: 1 1 10rem; max-width: 20rem; }
+.article-recommendations a { display: block; line-height: 1.4; text-underline-offset: .15em; }
+.article-recommendations img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; margin-bottom: .5rem; }
 .article-page img { max-width: 100%; height: auto; }
 .article-page :not(pre) > code { padding: .15em .35em; border: 1px solid #383838; border-radius: 4px; background: #202020; font-size: .9em; }
 .article-page pre { overflow-x: auto; margin: 24px 0; padding: 18px 20px; border: 1px solid #383838; border-radius: 6px; background: #1b1b1b; line-height: 1.55; tab-size: 4; }
