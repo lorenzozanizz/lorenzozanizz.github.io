@@ -54,7 +54,7 @@ a:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 4px; }
 }
 .article-page .references h2 { margin: 0 0 .85rem; font-size: 1.2rem; }
 .article-page .references ol { margin: 0; padding-inline-start: 2.25em; color: #c3c3c3; font-size: .9375rem; line-height: 1.55; }
-.article-page .references li { margin: .55rem 0; padding-inline-start: .25em; overflow-wrap: anywhere; }
+.article-page .references li { margin: .4rem 0; padding-inline-start: .25em; overflow-wrap: anywhere; }
 .article-page .references li::marker { color: #aaa; font-family: var(--font-mono); }
 .article-page .references a { text-decoration-color: #747474; text-underline-offset: .15em; }
 .article-page .references a:hover { color: #fff; text-decoration-color: currentColor; }
